@@ -129,16 +129,16 @@ public class ShockwaveMecanum extends OpMode {
         else {
             servoGates.closeNectarServo();
         }
-        
+
         // Blocker
         if (!trackpadWasPressed) {
             if (gamepad2.touchpadWasPressed()) {
                 blocker.blockerUp();
                 trackpadWasPressed = true;
-            }
-            if (!gamepad2.touchpadWasPressed()) {
-                trackpadWasPressed = false;
-            }
+        }
+        if (!gamepad2.touchpadWasPressed()) {
+            trackpadWasPressed = false;
+        }
         }
     }
 
