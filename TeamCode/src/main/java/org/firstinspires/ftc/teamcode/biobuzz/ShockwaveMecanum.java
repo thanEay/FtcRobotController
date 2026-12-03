@@ -11,7 +11,7 @@ import org.firstinspires.ftc.teamcode.hardware.MecanumDrivetrain;
 import org.firstinspires.ftc.teamcode.hardware.ServoGates;
 import org.firstinspires.ftc.teamcode.hardware.SimpleMecanumDrivetrain;
 
-@TeleOp(name="Comp Code TeleOp")
+@TeleOp(name="Shockwave Code")
 public class ShockwaveMecanum extends OpMode {
 
     MecanumDrivetrain drivetrain = new MecanumDrivetrain();
@@ -24,8 +24,8 @@ public class ShockwaveMecanum extends OpMode {
     double flyweelPowerOG = 0.7;
     double forward, strafe, rotate;
     private boolean dpadWasPressed = false;
-    private boolean trackpadWasPressed = false;
-
+    private boolean homeWasPressed = false;
+    private boolean blockerIsUp = false;
 
     @Override
     public void init() {
@@ -33,6 +33,7 @@ public class ShockwaveMecanum extends OpMode {
         flywheel.init(hardwareMap);
         intake.init(hardwareMap);
         servoGates.init(hardwareMap);
+        blocker.init(hardwareMap);
     }
 
     @Override
@@ -131,15 +132,21 @@ public class ShockwaveMecanum extends OpMode {
         }
 
         // Blocker
-        if (!trackpadWasPressed) {
-            if (gamepad2.touchpadWasPressed()) {
-                blocker.blockerUp();
-                trackpadWasPressed = true;
-        }
-        if (!gamepad2.touchpadWasPressed()) {
-            trackpadWasPressed = false;
-        }
-        }
+//        if (!homeWasPressed) {
+//            if (gamepad2.guide) {
+//                if (blockerIsUp) {
+//                    blocker.blockerUp();
+//                }
+//                else {
+//                    blocker.blockerUp();
+//                }
+//                homeWasPressed = true;
+//            }
+//        }
+//        if (!gamepad2.guide) {
+//            homeWasPressed = false;
+//        }
+        blocker.blockerUp();
     }
 
 }
