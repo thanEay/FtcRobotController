@@ -1,4 +1,5 @@
 package org.firstinspires.ftc.teamcode.archive;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
@@ -6,6 +7,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 @com.qualcomm.robotcore.eventloop.opmode.TeleOp(name="Expedition", group="Linear Opmode")
+@Disabled
 public class Expedition extends LinearOpMode {
 
     private DcMotor rightfront;

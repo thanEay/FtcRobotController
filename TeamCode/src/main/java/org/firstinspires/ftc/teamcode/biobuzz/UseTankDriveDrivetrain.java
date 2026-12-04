@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.biobuzz;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -7,6 +8,7 @@ import org.firstinspires.ftc.teamcode.hardware.TankDriveDrivetrain;
 
 // // This code uses the config file "Tank Drive Drivetrain"
 @TeleOp
+@Disabled
 public class UseTankDriveDrivetrain extends OpMode {
 
     TankDriveDrivetrain drivetrain = new TankDriveDrivetrain();

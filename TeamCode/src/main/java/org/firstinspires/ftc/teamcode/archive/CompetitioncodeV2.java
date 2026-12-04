@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.archive;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
@@ -15,6 +16,7 @@ this is because the .java tells the computer that it is a java file for python i
 */
 
 @com.qualcomm.robotcore.eventloop.opmode.TeleOp(name="CompetitioncodeV2", group="Linear Opmode")
+@Disabled
 public class CompetitioncodeV2 extends LinearOpMode {
 
     private DcMotor rightfront;

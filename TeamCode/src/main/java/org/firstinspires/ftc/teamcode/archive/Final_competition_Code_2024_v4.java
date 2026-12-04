@@ -1,4 +1,5 @@
 package org.firstinspires.ftc.teamcode.archive;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import java.util.Set;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -7,6 +8,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 @com.qualcomm.robotcore.eventloop.opmode.TeleOp(name="Final_competition_Code_2024_v4", group="Linear Opmode")
+@Disabled
 public class Final_competition_Code_2024_v4 extends LinearOpMode {
 
     private DcMotor rightfront;
