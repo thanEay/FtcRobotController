@@ -21,10 +21,12 @@ public class ShockwaveMecanum extends OpMode {
     Blocker blocker = new Blocker();
     private static final double intakeMaxPower = 1.0;
     double flywheelPower = 0.7;
-    double flyweelPowerOG = 0.7;
+    double flywheelPowerOG = 0.7;
     double forward, strafe, rotate;
     private boolean dpadWasPressed = false;
     private boolean blockerIsUp = false;
+    private boolean continuousFlywheel = false;
+    private boolean flywheelToggleWasPressed = false;
 
     @Override
     public void init() {
@@ -89,12 +91,23 @@ public class ShockwaveMecanum extends OpMode {
         }
 
         // Flywheel
-        if (gamepad2.left_trigger_pressed) {
-            flywheel.setFlywheelSpeed(flywheelPower); // Set flywheel speed
+
+        if (gamepad2.circleWasPressed()) {
+            continuousFlywheel = !continuousFlywheel;
+        }
+        if (continuousFlywheel) {
+            flywheel.setFlywheelSpeed(flywheelPower);
         }
         else {
             flywheel.stopFlywheel();
         }
+        // Below is deprecated manual flywheel control
+//        if (gamepad2.left_trigger_pressed) {
+//            flywheel.setFlywheelSpeed(flywheelPower); // Set flywheel speed
+//        }
+//        else {
+//            flywheel.stopFlywheel();
+//        }
         // Adjust flywheel power on the fly
         if (!dpadWasPressed) {
             if (gamepad2.dpad_up) {
@@ -106,13 +119,13 @@ public class ShockwaveMecanum extends OpMode {
                 dpadWasPressed = true;
             }
             else if (gamepad2.dpad_left || gamepad2.dpad_right) {
-                flywheelPower = flyweelPowerOG;
+                flywheelPower = flywheelPowerOG;
             }
         }
         if (!gamepad2.dpad_up && !gamepad2.dpad_down) {
             dpadWasPressed = false;
         }
-
+        // Normalize the flywheel power to between 0 and 1
         if (flywheelPower > 1) {
             flywheelPower = 1;
         }
