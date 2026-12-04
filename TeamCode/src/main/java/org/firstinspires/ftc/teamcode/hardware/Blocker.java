@@ -9,9 +9,9 @@ public class Blocker {
     private Servo rightBlockerServo;
 
     private double leftDownPosition = 0.1;
-    private double leftUpPosition = 0.5;
+    private double leftUpPosition = 0.6;
     private double rightDownPosition = 0.9;
-    private double rightUpPosition = 0.5;
+    private double rightUpPosition = 0.4;
 
     public void init(HardwareMap hwMap) {
         leftBlockerServoByIntakeMotor = hwMap.get(Servo.class, "leftBlockerServo");
