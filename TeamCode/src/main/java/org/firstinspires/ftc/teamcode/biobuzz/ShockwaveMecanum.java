@@ -11,7 +11,7 @@ import org.firstinspires.ftc.teamcode.hardware.MecanumDrivetrain;
 import org.firstinspires.ftc.teamcode.hardware.ServoGates;
 import org.firstinspires.ftc.teamcode.hardware.SimpleMecanumDrivetrain;
 
-@TeleOp
+@TeleOp(name="Shockwave Code")
 public class ShockwaveMecanum extends OpMode {
 
     MecanumDrivetrain drivetrain = new MecanumDrivetrain();

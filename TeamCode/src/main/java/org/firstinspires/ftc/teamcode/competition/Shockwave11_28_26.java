@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.competition;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -10,7 +11,8 @@ import org.firstinspires.ftc.teamcode.hardware.MecanumDrivetrain;
 import org.firstinspires.ftc.teamcode.hardware.ServoGates;
 import org.firstinspires.ftc.teamcode.hardware.SimpleMecanumDrivetrain;
 
-@TeleOp(name="Comp Code TeleOp")
+@TeleOp
+@Disabled
 public class Shockwave11_28_26 extends OpMode {
 
 MecanumDrivetrain drivetrain = new MecanumDrivetrain();

@@ -8,9 +8,9 @@ public class Blocker {
     private Servo leftBlockerServoByIntakeMotor;
     private Servo rightBlockerServo;
 
-    private double leftDownPosition = 0;
+    private double leftDownPosition = 0.1;
     private double leftUpPosition = 0.5;
-    private double rightDownPosition = 1;
+    private double rightDownPosition = 0.9;
     private double rightUpPosition = 0.5;
 
     public void init(HardwareMap hwMap) {
