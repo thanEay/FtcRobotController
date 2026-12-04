@@ -36,13 +36,6 @@ public class ShootAndStrafe extends LinearOpMode {
         runtime.reset(); // Resets timer
 
 
-        // Drive forward a little
-        if (opModeIsActive()) {
-            drivetrain.drive(0.5, 0.0, 0.0); // Drives forward at 50% power
-            sleep(75); // Drives forward for 0.05 seconds
-            drivetrain.drive(0.0, 0.0, 0.0); // Stops drivetrain
-        }
-
         // Spin up flywheel
         if (opModeIsActive()) {
             flywheel.setFlywheelSpeed(0.45); // Sets flywheel speed to 60% power
@@ -61,18 +54,32 @@ public class ShootAndStrafe extends LinearOpMode {
             servoGates.closeNectarServo();
         }
 
-        // Drive forward
+        // Drive forward a little
         if (opModeIsActive()) {
-            flywheel.stopFlywheel();
-            drivetrain.drive(0.75, 0.0, 0.0); // Drives forward at 50% power
-            sleep(1000); // Drives forward for 1 second
+            drivetrain.drive(0.5, 0.0, 0.0); // Drives forward at 50% power
+            sleep(75); // Drives forward for 0.05 seconds
             drivetrain.drive(0.0, 0.0, 0.0); // Stops drivetrain
         }
 
-        // Strafe right
+        // Drive left
         if (opModeIsActive()) {
-            drivetrain.drive(0.0, 0.5, 0.0); // Strafes right at 50% power
-            sleep(2750); // Strafes right for 2.75 seconds
+            drivetrain.drive(0, -0.5, 0.0); // Drives left at 50% power
+            sleep(1400); // Drives left for 1.4 seconds
+            drivetrain.drive(0.0, 0.0, 0.0); // Stops drivetrain
+        }
+
+        // Drive forward
+        if (opModeIsActive()) {
+            drivetrain.drive(0.65, 0.0, 0.0); // Drives forward at 50% power
+            sleep(3200); // Drives forward for 3.5 seconds
+            drivetrain.drive(0.0, 0.0, 0.0); // Stops drivetrain
+        }
+
+
+        // Strafe left
+        if (opModeIsActive()) {
+            drivetrain.drive(0.0, -0.5, 0.0); // Strafes left at 50% power
+            sleep(700); // Strafes left for 0.6 seconds
             drivetrain.drive(0.0, 0.0, 0.0); // Stops drivetrain
         }
 
