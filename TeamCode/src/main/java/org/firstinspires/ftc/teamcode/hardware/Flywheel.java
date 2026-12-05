@@ -7,8 +7,8 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 // If we ever want to use custom PID, we need to use DcMotorEx for manual velocity control
 public class Flywheel{
-    private DcMotor leftMotor;
-    private DcMotor rightMotor;
+    public DcMotor leftMotor;
+    public DcMotor rightMotor;
     private double ticksPerRevolution = 28; // Found on the internet
 
     public void init(HardwareMap hwMap) {

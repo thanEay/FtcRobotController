@@ -26,8 +26,8 @@ public class FlywheelPID {
     }
 
     public void setFlywheelSpeed(double speed) { // Sets flywheel speed by setting the speed of two motors on the same shaft
-        leftMotor.setPower(-speed); // Accepts values from -1.0 to 1.0
-        rightMotor.setPower(speed);
+        leftMotor.setVelocity(-speed); // Accepts values from -1.0 to 1.0
+        rightMotor.setVelocity(speed);
 //        rightMotor.setPower(0); // rightMotor is dead weight (unpowered/coasting) for testing
     }
 
