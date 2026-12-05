@@ -21,6 +21,7 @@ public class ShockwaveMecanumPID extends OpMode {
     Blocker blocker = new Blocker();
     private static final double intakeMaxPower = 1.0;
     double flywheelPower = 0.55;
+    double flywheelPowerOG = 0.7;
     double forward, strafe, rotate;
     private boolean dpadWasPressed = false;
     private boolean blockerIsUp = false;
