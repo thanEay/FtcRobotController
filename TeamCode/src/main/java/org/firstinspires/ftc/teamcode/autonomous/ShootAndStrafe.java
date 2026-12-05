@@ -17,7 +17,7 @@ public class ShootAndStrafe extends LinearOpMode {
     Intake intake = new Intake();
     ServoGates servoGates = new ServoGates();
     private static final double intakeMaxPower = 1.0;
-    double flywheelPower = 0.7;
+    double flywheelPower = 0.55;
 
     ElapsedTime runtime = new ElapsedTime();
 
@@ -35,11 +35,17 @@ public class ShootAndStrafe extends LinearOpMode {
 
         runtime.reset(); // Resets timer
 
+        // Drive forward a little
+        if (opModeIsActive()) {
+            drivetrain.drive(0.25, 0.0, 0.0); // Drives forward at 50% power
+            sleep(150); // Drives forward for 0.05 seconds
+            drivetrain.drive(0.0, 0.0, 0.0); // Stops drivetrain
+        }
 
         // Spin up flywheel
         if (opModeIsActive()) {
-            flywheel.setFlywheelSpeed(0.45); // Sets flywheel speed to 60% power
-            sleep(3000); // Waits 2 seconds for flywheel to spin up
+            flywheel.setFlywheelSpeed(flywheelPower); // Sets flywheel speed to 60% power
+            sleep(5500); // Waits 2 seconds for flywheel to spin up
         }
 
         // Prepare to shoot
@@ -59,6 +65,7 @@ public class ShootAndStrafe extends LinearOpMode {
             drivetrain.drive(0.5, 0.0, 0.0); // Drives forward at 50% power
             sleep(75); // Drives forward for 0.05 seconds
             drivetrain.drive(0.0, 0.0, 0.0); // Stops drivetrain
+            sleep(200);
         }
 
         // Drive left
@@ -66,12 +73,13 @@ public class ShootAndStrafe extends LinearOpMode {
             drivetrain.drive(0, -0.5, 0.0); // Drives left at 50% power
             sleep(1400); // Drives left for 1.4 seconds
             drivetrain.drive(0.0, 0.0, 0.0); // Stops drivetrain
+            sleep(200);
         }
 
         // Drive forward
         if (opModeIsActive()) {
             drivetrain.drive(0.65, 0.0, 0.0); // Drives forward at 50% power
-            sleep(3200); // Drives forward for 3.5 seconds
+            sleep(2900); // Drives forward for 3.5 seconds
             drivetrain.drive(0.0, 0.0, 0.0); // Stops drivetrain
         }
 
@@ -79,7 +87,7 @@ public class ShootAndStrafe extends LinearOpMode {
         // Strafe left
         if (opModeIsActive()) {
             drivetrain.drive(0.0, -0.5, 0.0); // Strafes left at 50% power
-            sleep(700); // Strafes left for 0.6 seconds
+            sleep(1000); // Strafes left for 0.6 seconds
             drivetrain.drive(0.0, 0.0, 0.0); // Stops drivetrain
         }
 

@@ -7,8 +7,8 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.teamcode.hardware.Flywheel;
 import org.firstinspires.ftc.teamcode.hardware.MecanumDrivetrain;
 
-@Autonomous(name = "Autonomous Fallback", group = "Autonomous")
-public class AutonomousFallback extends LinearOpMode {
+@Autonomous(name = "Left Side", group = "Autonomous")
+public class LeftSide extends LinearOpMode {
 
     MecanumDrivetrain drivetrain = new MecanumDrivetrain();
     Flywheel flywheel = new Flywheel();
@@ -30,16 +30,16 @@ public class AutonomousFallback extends LinearOpMode {
         // Drive forward a little
         if (opModeIsActive()) {
             drivetrain.drive(0.5, 0.0, 0.0); // Drives forward at 50% power
-            sleep(100); // Drives forward for 0.1 seconds
+            sleep(1200); // Drives forward for 0.1 seconds
             drivetrain.drive(0.0, 0.0, 0.0); // Stops drivetrain
         }
 
-        // Strafe left
-        if (opModeIsActive()) {
-            drivetrain.drive(0.0, -0.5, 0.0); // Strafes right at 50% power
-            sleep(2000);
-            drivetrain.drive(0.0, 0.0, 0.0); // Stops drivetrain
-        }
+//        // Strafe left
+//        if (opModeIsActive()) {
+//            drivetrain.drive(0.0, -0.5, 0.0); // Strafes right at 50% power
+//            sleep(2000);
+//            drivetrain.drive(0.0, 0.0, 0.0); // Stops drivetrain
+//        }
 
         // Stop all systems
         flywheel.stopFlywheel(); // Stops flywheel motor
