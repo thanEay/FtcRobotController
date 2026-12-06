@@ -28,11 +28,10 @@ public class FlywheelPIDFTuner extends OpMode {
     private static final double NOMINAL_MAX_TICKS_PER_SECOND =
             NOMINAL_MAX_RPM * TICKS_PER_REVOLUTION / 60.0;
 
-    // Approximate feedforward starting point: 32767 / nominal max ticks/sec.
-    // This is only a starting estimate; tune F on the actual robot.
-    private static final double INITIAL_F = 32767.0 / NOMINAL_MAX_TICKS_PER_SECOND;
+    private static final double INITIAL_P = 4.200;
+    private static final double INITIAL_F = 15.202;
 
-    private static final double INITIAL_TARGET_RPM = 3000.0;
+    private static final double INITIAL_TARGET_RPM = 2800.0; // Sets initial target RPM to 2800 to match main TeleOp
     private static final double TARGET_RPM_STEP = 100.0;
     private static final double MAX_TARGET_RPM = 5500.0;
 
@@ -45,7 +44,7 @@ public class FlywheelPIDFTuner extends OpMode {
     private DcMotorEx rightMotor;
 
     // Start with a feedforward-only controller, as in the video.
-    private double p = 0.0;
+    private double p = INITIAL_P;
     private double f = INITIAL_F;
     private double targetRpm = INITIAL_TARGET_RPM;
 
@@ -134,7 +133,7 @@ public class FlywheelPIDFTuner extends OpMode {
         // Y restores the initial tuning values and stops the motors.
         if (gamepad1.y && !yWasPressed) {
             flywheelRunning = false;
-            p = 0.0;
+            p = INITIAL_P;
             f = INITIAL_F;
             targetRpm = INITIAL_TARGET_RPM;
             coefficientsChanged = true;
