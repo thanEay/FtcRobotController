@@ -7,7 +7,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 
 @TeleOp
-@Disabled
+//@Disabled
 public class KutalpWantsServosToWork extends OpMode {
 
     private Servo leftBlockerServoByIntakeMotor;

@@ -17,7 +17,7 @@ public class ShootAndStrafe extends LinearOpMode {
     Intake intake = new Intake();
     ServoGates servoGates = new ServoGates();
     private static final double intakeMaxPower = 1.0;
-    double flywheelPower = 0.55;
+    double flywheelPower = 0.60;
 
     ElapsedTime runtime = new ElapsedTime();
 

@@ -20,7 +20,7 @@ public class Shockwave12_6_26 extends OpMode {
     ServoGates servoGates = new ServoGates();
     Blocker blocker = new Blocker();
     private static final double intakeMaxPower = 1.0;
-    double flywheelPower = 0.55;
+    double flywheelPower = 0.60;
     double flywheelPowerOG = 0.7;
     double forward, strafe, rotate;
     private boolean dpadWasPressed = false;
