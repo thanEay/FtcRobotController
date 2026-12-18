@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode.biobuzz;
 
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -12,8 +11,7 @@ import org.firstinspires.ftc.teamcode.hardware.MecanumDrivetrain;
 import org.firstinspires.ftc.teamcode.hardware.ServoGates;
 import org.firstinspires.ftc.teamcode.hardware.SimpleMecanumDrivetrain;
 
-@TeleOp(name="Shockwave Code")
-@Disabled // Temporarily, during the December competition
+@TeleOp(name="Shockwave Mecanum Code")
 public class ShockwaveMecanum extends OpMode {
 
     MecanumDrivetrain drivetrain = new MecanumDrivetrain();
@@ -22,7 +20,7 @@ public class ShockwaveMecanum extends OpMode {
     ServoGates servoGates = new ServoGates();
     Blocker blocker = new Blocker();
     private static final double intakeMaxPower = 1.0;
-    double flywheelPower = 0.55;
+    double flywheelPower = 0.60;
     double flywheelPowerOG = 0.7;
     double forward, strafe, rotate;
     private boolean dpadWasPressed = false;
