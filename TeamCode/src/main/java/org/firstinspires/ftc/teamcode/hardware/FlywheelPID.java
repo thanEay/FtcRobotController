@@ -24,8 +24,8 @@ public class FlywheelPID {
         rightMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE); // When off, will automatically stop
         leftMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE); // When off, will automatically stop
 
-        // Apply default PIDF coefficients from tuning (P=4.200, I=0.0, D=0.0, F=15.202)
-        setPIDFCoefficients(2.200, 0.0, 0.0, 15.202); // Applies tuned PIDF coefficients to both motors
+        // Apply initial PIDF coefficients synchronized with FlywheelPIDFTuner (P=4.200, I=0.0, D=0.0, F=15.202)
+        setPIDFCoefficients(4.200, 0.0, 0.0, 15.202); // Applies PIDF coefficients to both motors
     }
 
     public void setTargetRPM(double rpm) { // Sets flywheel target velocity in RPM using PID velocity control

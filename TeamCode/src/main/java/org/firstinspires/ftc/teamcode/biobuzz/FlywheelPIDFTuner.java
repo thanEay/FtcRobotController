@@ -22,11 +22,8 @@ public class FlywheelPIDFTuner extends OpMode {
     private static final String LEFT_MOTOR_NAME = "leftFlywheelMotor";
     private static final String RIGHT_MOTOR_NAME = "rightFlywheelMotor";
 
-    // Bare REV HD Hex motor: no gearbox reduction.
+    // Bare REV HD Hex motor: 28 ticks/rev (no gearbox reduction).
     private static final double TICKS_PER_REVOLUTION = 28.0;
-    private static final double NOMINAL_MAX_RPM = 6000.0;
-    private static final double NOMINAL_MAX_TICKS_PER_SECOND =
-            NOMINAL_MAX_RPM * TICKS_PER_REVOLUTION / 60.0;
 
     private static final double INITIAL_P = 4.200;
     private static final double INITIAL_F = 15.202;
@@ -40,10 +37,12 @@ public class FlywheelPIDFTuner extends OpMode {
     private static final double MAX_P = 100.0;
     private static final double MAX_F = 50.0;
 
+    private static final double STEADY_STATE_DELAY = 3.0; // Spin-up delay in seconds before steady-state calculation
+
     private DcMotorEx leftMotor;
     private DcMotorEx rightMotor;
 
-    // Start with a feedforward-only controller, as in the video.
+    // Start with a proportional + feedforward (P + F) controller.
     private double p = INITIAL_P;
     private double f = INITIAL_F;
     private double targetRpm = INITIAL_TARGET_RPM;
@@ -51,6 +50,18 @@ public class FlywheelPIDFTuner extends OpMode {
     private boolean flywheelRunning = false;
     private boolean pidfSupported = true;
     private String pidfStatus = "Not applied";
+
+    // Timing and averaging variables
+    private boolean wasRunning = false;
+    private double flywheelStartTime = 0.0;
+    private double steadyStateStartTime = 0.0;
+    private double lastLoopTime = 0.0;
+    private double steadyStateRpmTime = 0.0;
+    private double steadyStateDuration = 0.0;
+
+    private double previousTargetRpm = INITIAL_TARGET_RPM;
+    private double previousP = INITIAL_P;
+    private double previousF = INITIAL_F;
 
     // Button edge detection prevents one press from changing a value every loop.
     private boolean xWasPressed;
@@ -70,6 +81,16 @@ public class FlywheelPIDFTuner extends OpMode {
         configureMotor(leftMotor);
         configureMotor(rightMotor);
         applyPIDF();
+
+        wasRunning = false;
+        flywheelStartTime = 0.0;
+        steadyStateStartTime = 0.0;
+        lastLoopTime = 0.0;
+        steadyStateRpmTime = 0.0;
+        steadyStateDuration = 0.0;
+        previousTargetRpm = INITIAL_TARGET_RPM;
+        previousP = INITIAL_P;
+        previousF = INITIAL_F;
 
         telemetry.addLine("Flywheel PIDF tuner initialized.");
         telemetry.addLine("Press X to start/stop the flywheel.");
@@ -130,9 +151,11 @@ public class FlywheelPIDFTuner extends OpMode {
         }
         leftWasPressed = gamepad1.dpad_left;
 
-        // Y restores the initial tuning values and stops the motors.
+        // Y restores the initial tuning values and immediately stops the motors.
         if (gamepad1.y && !yWasPressed) {
             flywheelRunning = false;
+            leftMotor.setVelocity(0.0);
+            rightMotor.setVelocity(0.0);
             p = INITIAL_P;
             f = INITIAL_F;
             targetRpm = INITIAL_TARGET_RPM;
@@ -160,17 +183,85 @@ public class FlywheelPIDFTuner extends OpMode {
         double rightTicksPerSecond = Math.abs(rightMotor.getVelocity());
         double leftRpm = leftTicksPerSecond * 60.0 / TICKS_PER_REVOLUTION;
         double rightRpm = rightTicksPerSecond * 60.0 / TICKS_PER_REVOLUTION;
+        double avgRpm = (leftRpm + rightRpm) / 2.0;
+
+        // Signed RPM errors (Target - Measured)
+        double leftRpmError = targetRpm - leftRpm;
+        double rightRpmError = targetRpm - rightRpm;
+
+        // Track run time and steady-state RPM averages
+        double currentTime = getRuntime();
+        double runTime = 0.0;
+
+        if (flywheelRunning) {
+            // Reset steady-state delay if target RPM or PIDF coefficients change while running
+            if (targetRpm != previousTargetRpm || p != previousP || f != previousF) {
+                steadyStateStartTime = currentTime;
+                steadyStateRpmTime = 0.0;
+                steadyStateDuration = 0.0;
+                previousTargetRpm = targetRpm;
+                previousP = p;
+                previousF = f;
+            }
+
+            if (!wasRunning) {
+                flywheelStartTime = currentTime;
+                steadyStateStartTime = currentTime;
+                lastLoopTime = currentTime;
+                steadyStateRpmTime = 0.0;
+                steadyStateDuration = 0.0;
+                previousTargetRpm = targetRpm;
+                previousP = p;
+                previousF = f;
+                wasRunning = true;
+            } else {
+                double dt = currentTime - lastLoopTime;
+                if (dt > 0) {
+                    double prevTimeSinceChange = lastLoopTime - steadyStateStartTime;
+                    double currTimeSinceChange = currentTime - steadyStateStartTime;
+
+                    double effectiveDt = 0.0;
+                    if (currTimeSinceChange > STEADY_STATE_DELAY) {
+                        if (prevTimeSinceChange >= STEADY_STATE_DELAY) {
+                            effectiveDt = dt;
+                        } else {
+                            effectiveDt = currTimeSinceChange - STEADY_STATE_DELAY;
+                        }
+                    }
+
+                    if (effectiveDt > 0.0) {
+                        steadyStateRpmTime += avgRpm * effectiveDt;
+                        steadyStateDuration += effectiveDt;
+                    }
+                }
+                lastLoopTime = currentTime;
+            }
+            runTime = currentTime - flywheelStartTime;
+        } else {
+            if (wasRunning) {
+                wasRunning = false;
+                steadyStateRpmTime = 0.0;
+                steadyStateDuration = 0.0;
+            }
+        }
+
+        double steadyStateAvgRpm = steadyStateDuration > 0 ? (steadyStateRpmTime / steadyStateDuration) : 0.0;
 
         telemetry.addData("State", flywheelRunning ? "RUNNING" : "STOPPED");
         telemetry.addData("Target", "%.0f RPM (%.1f ticks/s)", targetRpm, targetTicksPerSecond);
-        telemetry.addData("Left motor", "%.0f RPM | %.1f ticks/s", leftRpm, leftTicksPerSecond);
-        telemetry.addData("Right motor", "%.0f RPM | %.1f ticks/s", rightRpm, rightTicksPerSecond);
-        telemetry.addData("Left error", "%.1f ticks/s", targetTicksPerSecond - leftTicksPerSecond);
-        telemetry.addData("Right error", "%.1f ticks/s", targetTicksPerSecond - rightTicksPerSecond);
-        telemetry.addData("P", "%.3f (D-pad up/down)", p);
-        telemetry.addData("I", "0.000 (not used)");
-        telemetry.addData("D", "0.000 (not used)");
-        telemetry.addData("F", "%.3f (A/B)", f);
+        telemetry.addData("Left motor measured", "%.0f RPM | %.1f ticks/s", leftRpm, leftTicksPerSecond);
+        telemetry.addData("Right motor measured", "%.0f RPM | %.1f ticks/s", rightRpm, rightTicksPerSecond);
+        telemetry.addData("Average measured RPM", "%.0f RPM", avgRpm);
+        telemetry.addData("Left RPM error (Target - Measured)", "%.1f RPM", leftRpmError);
+        telemetry.addData("Right RPM error (Target - Measured)", "%.1f RPM", rightRpmError);
+        telemetry.addData("P", "%.4f (D-pad up/down)", p);
+        telemetry.addData("I", "0.0000");
+        telemetry.addData("D", "0.0000");
+        telemetry.addData("F", "%.4f (A/B)", f);
+        telemetry.addData("Final PIDF readout", "P=%.4f | I=0.0000 | D=0.0000 | F=%.4f", p, f);
+        telemetry.addData("Flywheel Run Time", "%.2f s", runTime);
+        telemetry.addData("Steady-State Avg RPM (Delay %.0fs)", "%.0f RPM", STEADY_STATE_DELAY, steadyStateAvgRpm);
+        telemetry.addData("Steady-State Duration", "%.2f s", steadyStateDuration);
         telemetry.addData("PIDF status", pidfStatus);
         telemetry.addLine("X: start/stop | Y: reset | D-pad L/R: target RPM");
         telemetry.update();
@@ -195,10 +286,10 @@ public class FlywheelPIDFTuner extends OpMode {
     @Override
     public void stop() {
         if (leftMotor != null) {
-            leftMotor.setPower(0.0);
+            leftMotor.setVelocity(0.0);
         }
         if (rightMotor != null) {
-            rightMotor.setPower(0.0);
+            rightMotor.setVelocity(0.0);
         }
     }
 }

@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode.biobuzz;
 
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -13,7 +12,6 @@ import org.firstinspires.ftc.teamcode.hardware.ServoGates;
 import org.firstinspires.ftc.teamcode.hardware.SimpleMecanumDrivetrain;
 
 @TeleOp(name="Shockwave PID")
-@Disabled
 public class ShockwaveMecanumPID extends OpMode {
 
     MecanumDrivetrain drivetrain = new MecanumDrivetrain();
@@ -31,9 +29,15 @@ public class ShockwaveMecanumPID extends OpMode {
     private boolean flywheelToggleWasPressed = false;
     private boolean wasFlywheelRunning = false; // Tracks flywheel state changes for timer reset
     private double flywheelStartTime = 0.0; // Telemetry timer start time in seconds
-    private double totalRpmTime = 0.0; // Accumulated RPM-time product for time average
+    private double totalRpmTime = 0.0; // Accumulated RPM-time product for overall time average
     private double totalRunTime = 0.0; // Accumulated active flywheel run time in seconds
     private double lastLoopTime = 0.0; // Timestamp of previous loop iteration in seconds
+
+    private static final double STEADY_STATE_DELAY = 3.0; // Spin-up delay in seconds before recording steady state
+    private double steadyStateStartTime = 0.0; // Timestamp when current steady-state baseline started
+    private double steadyStateRpmTime = 0.0; // Accumulated RPM-time product after spin-up delay
+    private double steadyStateDuration = 0.0; // Duration of steady state measurement in seconds
+    private double previousTargetRPM = 2800.0; // Tracks target RPM changes to reset steady-state delay
 
     @Override
     public void init() {
@@ -43,11 +47,15 @@ public class ShockwaveMecanumPID extends OpMode {
         servoGates.init(hardwareMap);
         blocker.init(hardwareMap);
         blocker.blockerDown();
-        wasFlywheelRunning = false; // Resets flywheel running state flag
-        flywheelStartTime = 0.0; // Resets flywheel start time
-        totalRpmTime = 0.0; // Resets accumulated RPM-time product
-        totalRunTime = 0.0; // Resets total flywheel run time
-        lastLoopTime = 0.0; // Resets last loop timestamp
+        wasFlywheelRunning = false;
+        flywheelStartTime = 0.0;
+        steadyStateStartTime = 0.0;
+        totalRpmTime = 0.0;
+        totalRunTime = 0.0;
+        steadyStateRpmTime = 0.0;
+        steadyStateDuration = 0.0;
+        lastLoopTime = 0.0;
+        previousTargetRPM = targetRPM;
     }
 
     @Override
@@ -114,15 +122,46 @@ public class ShockwaveMecanumPID extends OpMode {
             flywheel.setTargetRPM(targetRPM); // Sets target RPM velocity control
             if (!wasFlywheelRunning) { // Flywheel just started running
                 flywheelStartTime = currentTime; // Records start timestamp
+                steadyStateStartTime = currentTime; // Records steady-state baseline start timestamp
                 lastLoopTime = currentTime; // Sets initial loop timestamp
                 totalRpmTime = 0.0; // Resets time average sum
                 totalRunTime = 0.0; // Resets run time accumulator
+                steadyStateRpmTime = 0.0; // Resets steady-state RPM sum
+                steadyStateDuration = 0.0; // Resets steady-state duration
+                previousTargetRPM = targetRPM; // Synchronizes target tracker
                 wasFlywheelRunning = true; // Sets running state flag
             } else {
+                // If target RPM changed during operation, reset steady-state averaging & restart delay
+                if (targetRPM != previousTargetRPM) {
+                    steadyStateStartTime = currentTime;
+                    steadyStateRpmTime = 0.0;
+                    steadyStateDuration = 0.0;
+                    previousTargetRPM = targetRPM;
+                }
+
                 double dt = currentTime - lastLoopTime; // Calculates delta time between loop iterations
                 if (dt > 0) { // Ensures valid positive time step
-                    totalRpmTime += flywheel.getAverageRPM() * dt; // Accumulates integrated RPM over time
-                    totalRunTime += dt; // Accumulates running time in seconds
+                    double currentAvg = flywheel.getAverageRPM();
+                    totalRpmTime += currentAvg * dt; // Accumulates overall integrated RPM over time
+                    totalRunTime += dt; // Accumulates total running time in seconds
+
+                    // Exact boundary calculation: only portion of dt occurring after STEADY_STATE_DELAY
+                    double prevTimeSinceTarget = lastLoopTime - steadyStateStartTime;
+                    double currTimeSinceTarget = currentTime - steadyStateStartTime;
+
+                    double effectiveDt = 0.0;
+                    if (currTimeSinceTarget > STEADY_STATE_DELAY) {
+                        if (prevTimeSinceTarget >= STEADY_STATE_DELAY) {
+                            effectiveDt = dt;
+                        } else {
+                            effectiveDt = currTimeSinceTarget - STEADY_STATE_DELAY;
+                        }
+                    }
+
+                    if (effectiveDt > 0.0) {
+                        steadyStateRpmTime += currentAvg * effectiveDt;
+                        steadyStateDuration += effectiveDt;
+                    }
                 }
                 lastLoopTime = currentTime; // Updates last loop timestamp
             }
@@ -132,6 +171,8 @@ public class ShockwaveMecanumPID extends OpMode {
             if (wasFlywheelRunning) { // Flywheel just stopped running
                 totalRpmTime = 0.0; // Resets time average sum on stop
                 totalRunTime = 0.0; // Resets run time accumulator on stop
+                steadyStateRpmTime = 0.0; // Resets steady-state RPM sum
+                steadyStateDuration = 0.0; // Resets steady-state duration
                 wasFlywheelRunning = false; // Resets running state flag
             }
         }
@@ -163,16 +204,19 @@ public class ShockwaveMecanumPID extends OpMode {
         double leftRpm = flywheel.getLeftMotorRPM();
         double rightRpm = flywheel.getRightMotorRPM();
         double currentAvgRpm = flywheel.getAverageRPM();
-        double rpmError = targetRPM - currentAvgRpm;
+        double rpmError = targetRPM - currentAvgRpm; // Signed error: Target - Measured
         double elapsedRunningTime = continuousFlywheel ? (currentTime - flywheelStartTime) : 0.0;
         double timeAvgRpm = totalRunTime > 0 ? (totalRpmTime / totalRunTime) : 0.0;
+        double steadyStateAvgRpm = steadyStateDuration > 0 ? (steadyStateRpmTime / steadyStateDuration) : 0.0;
 
         telemetry.addData("Target RPM", targetRPM);
         telemetry.addData("Left Motor RPM", leftRpm);
         telemetry.addData("Right Motor RPM", rightRpm);
         telemetry.addData("Current Avg RPM", currentAvgRpm);
-        telemetry.addData("RPM Error", rpmError);
-        telemetry.addData("Time Avg RPM", timeAvgRpm);
+        telemetry.addData("RPM Error (Target - Avg)", rpmError);
+        telemetry.addData("Time Avg RPM (Overall)", timeAvgRpm);
+        telemetry.addData("Steady-State Avg RPM", steadyStateAvgRpm);
+        telemetry.addData("Steady-State Duration (s)", steadyStateDuration);
         telemetry.addData("Flywheel Run Time (s)", elapsedRunningTime);
 
         // Servo Gates
@@ -195,6 +239,11 @@ public class ShockwaveMecanumPID extends OpMode {
         else {
             blocker.blockerDown();
         }
+    }
+
+    @Override
+    public void stop() {
+        flywheel.stopFlywheel();
     }
 
 }
