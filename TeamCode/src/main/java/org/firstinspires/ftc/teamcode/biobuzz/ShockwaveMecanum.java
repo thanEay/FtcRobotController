@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.biobuzz;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.util.ElapsedTime; // Timer for non-blocking timing
 
 import org.firstinspires.ftc.teamcode.hardware.Blocker;
 import org.firstinspires.ftc.teamcode.hardware.Flywheel;
@@ -19,6 +20,7 @@ public class ShockwaveMecanum extends OpMode {
     Intake intake = new Intake();
     ServoGates servoGates = new ServoGates();
     Blocker blocker = new Blocker();
+    private final ElapsedTime blockerTimer = new ElapsedTime(); // Timer for non-blocking blocker timing
     private static final double intakeMaxPower = 1.0;
     double flywheelPower = 0.55;
     double flywheelPowerOG = 0.7;
@@ -145,17 +147,30 @@ public class ShockwaveMecanum extends OpMode {
         }
 
         // Blocker
-        // blockerIsUp boolean code
-        if (gamepad2.touchpadWasPressed()) { // Switch the state of blockerIsUp
-            blockerIsUp = !blockerIsUp;
+        // Updated "kick up" blocker code with 0.75s timer
+        if (gamepad2.touchpad) { // Check if touchpad is pressed
+            blockerTimer.reset(); // Reset timer when touchpad is pressed
         }
-        // Move the blocker
-        if (blockerIsUp) {
-            blocker.blockerUp();
+        if (blockerTimer.seconds() < 0.75) { // Check if less than 0.75 seconds have passed
+            blocker.blockerUp(); // Keep blocker up for 0.75 seconds
         }
         else {
-            blocker.blockerDown();
+            blocker.blockerOff(); // Turn off blocker after 0.75 seconds
         }
+
+        // Uncomment the bottom code to have the blocker be continuously powered and togglable,
+        // but note that it was this that broke two servos
+//            // blockerIsUp boolean code
+//        if (gamepad2.touchpadWasPressed()) { // Switch the state of blockerIsUp
+//            blockerIsUp = !blockerIsUp;
+//        }
+//        // Move the blocker
+//        if (blockerIsUp) {
+//            blocker.blockerUp();
+//        }
+//        else {
+//            blocker.blockerDown();
+//        }
     }
 
 }

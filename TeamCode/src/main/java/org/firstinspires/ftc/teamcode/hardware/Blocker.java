@@ -2,11 +2,12 @@ package org.firstinspires.ftc.teamcode.hardware;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.hardware.ServoImplEx;
 
 public class Blocker {
 
-    private Servo leftBlockerServoByIntakeMotor;
-    private Servo rightBlockerServo;
+    private ServoImplEx leftBlockerServoByIntakeMotor;
+    private ServoImplEx rightBlockerServo;
 
     private double leftDownPosition = 0.1;
     private double leftUpPosition = 0.6;
@@ -14,8 +15,8 @@ public class Blocker {
     private double rightUpPosition = 0.4;
 
     public void init(HardwareMap hwMap) {
-        leftBlockerServoByIntakeMotor = hwMap.get(Servo.class, "leftBlockerServo");
-        rightBlockerServo = hwMap.get(Servo.class, "rightBlockerServo");
+        leftBlockerServoByIntakeMotor = hwMap.get(ServoImplEx.class, "leftBlockerServo");
+        rightBlockerServo = hwMap.get(ServoImplEx.class, "rightBlockerServo");
     }
 
     public void blockerUp() {
@@ -26,5 +27,10 @@ public class Blocker {
     public void blockerDown() {
         leftBlockerServoByIntakeMotor.setPosition(leftDownPosition);
         rightBlockerServo.setPosition(rightDownPosition);
+    }
+
+    public void blockerOff() {
+        leftBlockerServoByIntakeMotor.setPwmDisable(); // Disables PWM signal to left servo
+        rightBlockerServo.setPwmDisable(); // Disables PWM signal to right servo
     }
 }
